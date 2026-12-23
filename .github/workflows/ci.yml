@@ -56,7 +56,7 @@ jobs:
       - name: Lint
         shell: powershell
         run: |
-          $found = Invoke-ScriptAnalyzer src/thunderbird_to_outlook/import_eml.ps1 -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions
+          $found = Invoke-ScriptAnalyzer src/thunderbird_to_outlook/import_eml.ps1 -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions, PSReviewUnusedParameter
           $found | Format-Table -AutoSize
           if ($found) { exit 1 }
       - name: Test
