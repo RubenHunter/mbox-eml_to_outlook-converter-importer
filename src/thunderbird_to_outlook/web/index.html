@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thunderbird to Outlook</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <p class="brand">Thunderbird to Outlook <small id="version"></small></p>
+    <ol class="steps">
+      <li data-n="1" aria-current="step">Find your mail</li>
+      <li data-n="2">Choose folders</li>
+      <li data-n="3">Convert</li>
+      <li data-n="4">Import in Outlook</li>
+    </ol>
+    <button id="quit" class="quiet" type="button">Quit app</button>
+  </header>
+
+  <main>
+    <section id="find" data-step="1">
+      <h1 tabindex="-1">Where is your Thunderbird mail?</h1>
+      <p class="lead">Your mail stays on this computer. Thunderbird’s own files are only read, never changed.</p>
+      <div class="panel">
+        <div id="found" class="field" hidden>
+          <h2>Found on this computer</h2>
+          <div id="found-list"></div>
+        </div>
+        <div class="field">
+          <label class="title" for="source">Mail folder</label>
+          <div class="row">
+            <input id="source" type="text" spellcheck="false" aria-describedby="source-hint">
+            <button type="button" data-browse="source">Browse…</button>
+          </div>
+          <p class="hint" id="source-hint">The folder with files such as Inbox and Sent, often called “Local Folders”.</p>
+        </div>
+        <p class="error" role="alert"></p>
+      </div>
+      <p class="hint">Close Thunderbird first, so that no mail changes during the conversion.</p>
+      <p></p>
+      <div class="row">
+        <button id="scan-go" class="primary" type="button">Look for mail</button>
+        <button id="have-eml" class="quiet" type="button">I already have .eml files</button>
+      </div>
+    </section>
+
+    <section id="choose" data-step="2" hidden>
+      <h1 tabindex="-1">Which folders do you want to move?</h1>
+      <div class="panel">
+        <div class="row">
+          <input id="filter" type="search" aria-label="Filter folders" placeholder="Filter by name">
+          <button id="select-all" type="button">Select none</button>
+        </div>
+        <ul id="mailbox-list" class="list"></ul>
+        <p id="mailbox-count" class="hint" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div class="field">
+          <label class="title" for="folder">Save converted mail in</label>
+          <div class="row">
+            <input id="folder" type="text" spellcheck="false">
+            <button type="button" data-browse="folder">Browse…</button>
+          </div>
+          <p class="hint">Needs about as much free space as the folders above.</p>
+        </div>
+        <div class="field">
+          <label class="choice"><input id="include-deleted" type="checkbox">
+            <span>Include deleted mail<br><span class="hint">Thunderbird keeps deleted mail in its files until it compacts them.</span></span></label>
+        </div>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="row">
+        <button id="convert-go" class="primary" type="button">Convert</button>
+        <button id="choose-back" class="quiet" type="button">Back</button>
+      </div>
+    </section>
+
+    <section id="progress" data-step="3" hidden>
+      <h1 id="progress-title" tabindex="-1">Converting</h1>
+      <p id="progress-current" class="lead"></p>
+      <div class="panel">
+        <progress id="bar" aria-label="Progress"></progress>
+        <dl class="numbers">
+          <div><dt id="n-saved-label">Converted</dt><dd id="n-saved">0</dd></div>
+          <div><dt>Done earlier</dt><dd id="n-skipped">0</dd></div>
+          <div data-convert><dt>Duplicates</dt><dd id="n-duplicates">0</dd></div>
+          <div data-convert><dt>Deleted, left out</dt><dd id="n-deleted">0</dd></div>
+        </dl>
+      </div>
+      <p class="error" role="alert"></p>
+      <div id="problems" class="panel" hidden>
+        <h2 id="problems-title"></h2>
+        <ul id="problems-list" class="list"></ul>
+      </div>
+      <div class="row">
+        <button id="stop" type="button">Stop</button>
+        <button id="to-import" class="primary" type="button" hidden>Continue to Outlook</button>
+        <button id="open-folder" type="button" hidden>Open folder</button>
+        <button id="again" class="quiet" type="button" hidden>Start over</button>
+      </div>
+      <div class="panel">
+        <details>
+          <summary>Details</summary>
+          <div id="log" class="log" tabindex="0" aria-label="Log"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="import" data-step="4" hidden>
+      <h1 tabindex="-1">Import in Outlook</h1>
+      <div id="blocked" class="panel" hidden>
+        <h2 id="blocked-reason"></h2>
+        <ol class="guide">
+          <li>Copy this folder to the Windows computer: <code id="blocked-folder"></code></li>
+          <li>Start this app there.</li>
+          <li>Choose <strong>I already have .eml files</strong> and pick the copied folder.</li>
+        </ol>
+      </div>
+      <div id="import-form">
+        <div class="notice">
+          <p><strong>This step is a beta.</strong> Start with the test. Check the mails in Outlook before you import the rest, and keep your Thunderbird mail.</p>
+        </div>
+        <div class="panel">
+          <div class="field">
+            <label class="title" for="eml">Folder with .eml files</label>
+            <div class="row">
+              <input id="eml" type="text" spellcheck="false">
+              <button type="button" data-browse="eml">Browse…</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="title" for="pst">Outlook data file</label>
+            <input id="pst" type="text" spellcheck="false" aria-describedby="pst-hint">
+            <p class="hint" id="pst-hint">Created if it does not exist. It appears in the Outlook sidebar as a separate mailbox, so your own mail is not touched.</p>
+          </div>
+          <div class="field">
+            <label class="choice"><input type="radio" name="amount" id="amount-test" checked>
+              <span>Test with <span id="test-size"></span> mails</span></label>
+            <label class="choice"><input type="radio" name="amount" id="amount-all">
+              <span>Import everything<br><span class="hint">Mails from the test are not imported twice.</span></span></label>
+          </div>
+        </div>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="row">
+        <button id="import-go" class="primary" type="button">Import</button>
+        <button id="import-back" class="quiet" type="button">Back</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <h2 id="picker-title">Choose a folder</h2>
+  <p class="hint"><code id="picker-path"></code></p>
+  <ul id="picker-list" class="list"></ul>
+  <p class="error" role="alert"></p>
+  <p></p>
+  <div class="row">
+    <button id="picker-use" class="primary" type="button">Use this folder</button>
+    <button id="picker-cancel" type="button">Cancel</button>
+  </div>
+</dialog>
+</body>
+</html>

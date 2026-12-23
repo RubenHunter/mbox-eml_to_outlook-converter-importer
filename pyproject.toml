@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thunderbird-to-outlook"
+dynamic = ["version"]
+description = "Free tool to move Thunderbird (mbox) and .eml mail into classic Outlook."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "RubenHunter" }]
+keywords = ["thunderbird", "outlook", "mbox", "eml", "pst", "email", "migration"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Topic :: Communications :: Email",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.17,<0.18", "build", "pyinstaller>=6.10"]
+
+[project.urls]
+Homepage = "https://github.com/RubenHunter/mbox-eml_to_outlook-converter-importer"
+Issues = "https://github.com/RubenHunter/mbox-eml_to_outlook-converter-importer/issues"
+Changelog = "https://github.com/RubenHunter/mbox-eml_to_outlook-converter-importer/blob/main/CHANGELOG.md"
+
+[project.scripts]
+thunderbird-to-outlook = "thunderbird_to_outlook.app:main"
+mbox-to-eml = "thunderbird_to_outlook.cli:convert_main"
+eml-to-outlook = "thunderbird_to_outlook.cli:import_main"
+
+[tool.setuptools.dynamic]
+version = { attr = "thunderbird_to_outlook.__version__" }
+
+[tool.setuptools.package-data]
+thunderbird_to_outlook = ["web/*", "*.ps1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+ignore = ["S603"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"src/thunderbird_to_outlook/app.py" = ["S310"]

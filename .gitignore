@@ -1,19 +1,24 @@
-# Temp files
+# Mail is private: never commit it
 *.eml
-Thumbs.db
-Desktop.ini
+*.mbox
+*.pst
+.outlook-import.txt
 
-# Outlook temp files
-*.tmp
-~$*
-
-# Python
 __pycache__/
 *.pyc
+.venv/
+build/
+dist/
+*.egg-info/
+*.spec
+.pytest_cache/
+.ruff_cache/
+testResults.xml
 
-# IDE
 .vscode/
 .idea/
-
-# OS
 .DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+~$*
