@@ -66,7 +66,7 @@ switch at the top right of Outlook, turn it off.
 With Python 3.10 or newer:
 
 ```bash
-pip install git+https://github.com/RubenHunter/mbox-eml_to_outlook-converter-importer.git
+pip install git+https://github.com/RubenHunter/mbox-eml_to_outlook-converter-importer.git@main
 
 thunderbird-to-outlook                                  # the app
 mbox-to-eml "path/to/Local Folders" converted
